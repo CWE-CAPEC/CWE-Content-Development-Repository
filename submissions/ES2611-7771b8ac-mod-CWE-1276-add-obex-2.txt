@@ -1,0 +1,135 @@
+SUBMISSION COMMUNICATION ID: ES2611-7771b8ac
+
+ACTION TYPE: Modification
+
+SUBMISSION STATUS: Ack-Receipt
+
+AFFECTED CWES: 
+
+ORIGIN: sub-server
+
+SUBMISSION DATE: 2026-11-24 08:11:17
+
+ISSUES: not-analyzed
+
+ISSUE DETAILS: 
+
+PUBTRACKER: #246
+
+MTRACKER: #1427
+
+GITHUBUSER: jiang786
+
+SUBMISSION TYPE: Unknown
+
+NAME: Add Additional Observed Example to CWE-1276
+
+DESCRIPTION:
+
+Element: Observed Examples, plus References.
+
+Request: add one Observed Example to CWE-1276. 
+
+Observed Example
+CVE Identifier: none available.
+Link: https://github.com/lowRISC/opentitan/pull/14248
+Summary: An entropy source routes a conditioning block's storage-reset
+error indication to an unused signal, leaving it out of the parent's
+fatal-error handling.
+
+The Keccak/SHA3 conditioning block detected an abnormal internal storage
+reset and drove the result out of the block. The parent accepted that
+output on a port, connected it to a local signal, and used the signal only
+to drive an unused endpoint. The parent's fatal error summary did not
+include it. The fix folds the indication into the fatal error expression
+and adds a software-readable error-code bit so firmware can identify the
+source.
+
+Supporting references, with relevance:
+https://github.com/lowRISC/opentitan/issues/14183 - the original public
+report; states that the storage-reset check exists and that its error
+indication must reach the alert path.
+https://github.com/lowRISC/opentitan/commit/9c8ff4ba8d5ce52d68ffe69bb917b6d9ff0deddc
+- the fix, read against its direct parent.
+
+Why this example adds coverage
+CWE-1276 describes signals between a hardware IP and the parent system
+design that are incorrectly connected. This example places the fault
+further along the same path. The output reaches the parent on a port, but
+the parent terminates it at an unused endpoint, so the error handling that
+output was meant to drive never sees it. The signal therefore never reaches
+a functional consumer, which is the connection failure the entry describes.
+The example adds a case in which the missing connection is inside the
+parent's own logic rather than at the child's port.
+
+Scope of verification
+The analysis compares the fix commit against its direct parent. Applying
+the upstream patch in an isolated copy reproduces the fixed source file
+byte for byte. No RTL compilation, simulation, formal verification, or
+fault injection was run, and no attack was reproduced. What the example
+establishes is the unused connection on a defined error path. Effects on
+the predictability of entropy output or on any other system-level behaviour
+are not claimed.
+
+References
+CWE-1276: https://cwe.mitre.org/data/definitions/1276.html
+
+RELATED WEAKNESSES:
+
+   Other CWE-1276
+
+REFERENCES:
+
+
+
+
+ACTIVE ISSUES:
+
+
+
+RESOLVED ISSUES:
+
+
+
+TIMELINE:
+
+Received: 2026-11-24
+
+Ack-Receipt: 2026-11-30
+
+Init-Review: YYYY-MM-DD
+
+Init-Consultation: YYYY-MM-DD
+
+Init-Declined: YYYY-MM-DD
+
+Init-Accepted: YYYY-MM-DD
+
+Det-Requested: YYYY-MM-DD
+
+Det-Received: YYYY-MM-DD
+
+Det-Review: YYYY-MM-DD
+
+Det-Consultation: YYYY-MM-DD
+
+Det-Accepted: YYYY-MM-DD
+
+Internal-Update: YYYY-MM-DD
+
+CWE-Assigned: YYYY-MM-DD
+
+CWE-Modified: YYYY-MM-DD
+
+Final-Coord: YYYY-MM-DD
+
+CWE-Published: YYYY-MM-DD
+
+Post-Publication: YYYY-MM-DD
+
+Closed: YYYY-MM-DD
+
+
+
+
+COMMUNICATIONS LOG:
