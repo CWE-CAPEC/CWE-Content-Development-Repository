@@ -1,0 +1,133 @@
+SUBMISSION COMMUNICATION ID: ES2611-b06eb1b1
+
+ACTION TYPE: Modification
+
+SUBMISSION STATUS: Ack-Receipt
+
+AFFECTED CWES: 
+
+ORIGIN: sub-server
+
+SUBMISSION DATE: 2026-11-24 07:50:03
+
+ISSUES: not-analyzed
+
+ISSUE DETAILS: 
+
+PUBTRACKER: #245
+
+MTRACKER: #1426
+
+GITHUBUSER: jiang786
+
+SUBMISSION TYPE: Unknown
+
+NAME: Add Observed Example to CWE-1276
+
+DESCRIPTION:
+
+Element: Observed Examples, plus References.
+
+Request: add one Observed Example to CWE-1276. 
+
+Observed Example
+CVE Identifier: none available.
+Link: https://github.com/lowRISC/opentitan/pull/14722
+Summary: A life cycle controller leaves the error output of its debug-side
+register block unconnected, so write-enable check failures do not reach the
+parent's fatal-alert state.
+
+The shared register block contained a write-enable checker and combined its
+result into an integrity error output. The controller connected that output
+on the ordinary control-register instance and left the same port empty on
+the debug-side instance. The parent's sticky bus integrity error state
+therefore accumulated errors from one instance only. The fix supplies the
+missing connection and folds both instances into the existing fatal error
+state.
+
+Supporting references, with relevance:
+https://github.com/lowRISC/opentitan/commit/ae2401317e2bc8332db7a62676e8ea3f299a2be5
+- the fix, read against its direct parent.
+
+Why this example adds coverage
+CWE-1276 describes signals between a hardware IP and the parent system
+design that are incorrectly connected. This example shows an unconnected
+interrupt port in a hypothetical design. This example is the same shape in
+a public one: one instance of the register block drives its integrity error
+output while the sibling instance leaves the same port empty, so the parent
+accumulates errors from one instance. The example adds a real case in which
+a child block's security-relevant output was wired in one place and omitted
+in another, which is the integration failure the entry describes.
+
+Scope of verification
+The analysis compares the fix commit against its direct parent. Applying
+the upstream patch in an isolated copy reproduces the fixed source file
+byte for byte. No RTL compilation, simulation, formal verification, or
+fault injection was run, and no attack was reproduced. What the example
+establishes is the missing connection on a defined error path. Effects on
+life cycle transitions or on any other system-level behaviour are not
+claimed.
+
+References
+CWE-1276: https://cwe.mitre.org/data/definitions/1276.html
+
+
+RELATED WEAKNESSES:
+
+   Other CWE-1276
+
+REFERENCES:
+
+
+
+
+ACTIVE ISSUES:
+
+
+
+RESOLVED ISSUES:
+
+
+
+TIMELINE:
+
+Received: 2026-11-24
+
+Ack-Receipt: 2026-11-30
+
+Init-Review: YYYY-MM-DD
+
+Init-Consultation: YYYY-MM-DD
+
+Init-Declined: YYYY-MM-DD
+
+Init-Accepted: YYYY-MM-DD
+
+Det-Requested: YYYY-MM-DD
+
+Det-Received: YYYY-MM-DD
+
+Det-Review: YYYY-MM-DD
+
+Det-Consultation: YYYY-MM-DD
+
+Det-Accepted: YYYY-MM-DD
+
+Internal-Update: YYYY-MM-DD
+
+CWE-Assigned: YYYY-MM-DD
+
+CWE-Modified: YYYY-MM-DD
+
+Final-Coord: YYYY-MM-DD
+
+CWE-Published: YYYY-MM-DD
+
+Post-Publication: YYYY-MM-DD
+
+Closed: YYYY-MM-DD
+
+
+
+
+COMMUNICATIONS LOG:
