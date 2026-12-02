@@ -1,0 +1,188 @@
+SUBMISSION COMMUNICATION ID: ES2612-87fc97f1
+
+ACTION TYPE: New Entry
+
+SUBMISSION STATUS: Ack-Receipt
+
+AFFECTED CWES: 
+
+ORIGIN: sub-server
+
+SUBMISSION DATE: 2026-12-01 21:29:04
+
+ISSUES: not-analyzed
+
+ISSUE DETAILS: 
+
+PUBTRACKER: #248
+
+MTRACKER: #1429
+
+GITHUBUSER: 
+
+SUBMISSION TYPE: Hardware
+
+NAME: Reliance on Timer-Based Security Enforcement Without Validation of Cross-Clock-Domain Frequency Ratio
+
+DESCRIPTION:
+
+1. Description
+
+A product uses a timer to enforce a security or functional constraint on a
+target event, such as workload completion within a deadline or attack
+detection before a window closes. The timer and target event use
+independent clock domains whose frequency ratio can be externally
+influenced. The design does not validate that this ratio remains within
+safe bounds. An attacker can alter it, for example by inducing
+power-management frequency scaling in one domain while leaving the other
+unchanged. The timer can then expire too early or too late relative to
+target progress, causing denial of service or a security-check bypass.
+Timer-based mechanisms implicitly assume that elapsed time measured by the
+timer clock (clock_timer) corresponds predictably to target progress driven
+by its clock (clock_target). The assumption can fail when these clocks
+belong to independently adjustable domains.
+The weakness follows this pattern:
+•	A security or functional check depends on the
+clock_timer-to-clock_target frequency ratio remaining within a range
+assumed during design.
+•	An attacker changes the ratio beyond that range, directly or
+indirectly by influencing environmental conditions.
+•	The check fires too early when clock_timer runs faster relative to
+clock_target, or too late/not at all when it runs slower relative to
+clock_target.
+Early or late checks can produce false negatives and bypass security
+checks. Premature expiry can also terminate legitimate operations, causing
+denial of service. In particular, a check that interprets absence of attack
+evidence at expiry as proof of safety may end detection before an
+attacker-slowed operation completes. A fixed-frequency timer alone does not
+prevent this weakness: the relevant relationship is between timer time and
+target progress, not merely timer accuracy.
+
+2. Consequences
+
+•	Availability: Premature expiry incorrectly terminates legitimate
+operations, such as resetting an accelerator, killing a watchdog-monitored
+workload, dropping a connection, or interrupting service.
+•	Access Control: A timer that misses the intended enforcement window
+can allow unauthorized actions to proceed undetected. A prematurely ended
+detection window can likewise bypass a security check.
+•	Confidentiality/Integrity: A bypassed security check can permit
+unauthorized data reads or modifications.
+
+3.1 Example 1: Accelerator watchdog expires during throttling
+
+Context: An accelerator driver enforces a fixed-duration
+workload-completion watchdog. To prevent a total system freeze, it resets
+the accelerator when a processing task or device response to the operating
+system exceeds a default timeout of n seconds. The timer uses the CPU Time
+Stamp Counter (TSC), whose frequency remains fixed regardless of CPU or
+accelerator power states. Accelerator workloads normally finish within this
+window.
+Weakness: The design assumes a fixed relationship between the watchdog
+duration, measured in TSC time, and accelerator processing time. It does
+not validate behavior when thermal or power throttling reduces accelerator
+frequency.
+Attack: An attacker stresses the system, for example by sustaining thermal
+load on other processing units, to induce accelerator throttling.
+Accelerator execution slows while the TSC timer frequency remains
+unchanged. The watchdog expires before a legitimate workload finishes and
+raises an interrupt. Depending on interrupt handling, the resulting
+accelerator reset can cause denial of service or a faulty application
+outcome through improper error handling during the reset sequence.
+Root cause: The frequency-invariant TSC timer (clock_timer) and
+throttleable accelerator execution clock (clock_target) are in separate,
+unsynchronized domains. The design does not account for their maximum
+reachable frequency ratio.
+
+3.2 Example 2: CPU throttling bypasses a detection window
+
+Context: A security component uses a TSC-based timer to bound a sensitive
+operation. It assumes an attempted attack will complete before expiry,
+allowing detection and mitigation. If the timer expires without detecting
+an attack, the system concludes that none occurred and allows the sensitive
+operation to proceed without mitigation.
+Weakness: The design assumes a fixed relationship between CPU execution
+speed and TSC elapsed time. It does not consider attacker-controlled
+software reducing CPU frequency through power-management P-states or
+similar interfaces.
+Attack: Before attacking, the attacker reduces CPU frequency through
+P-states. The attack executes more slowly and completes after timer expiry.
+Expiry clears the detection stage, so the attack then proceeds undetected,
+bypassing the security check.
+Root cause: CPU execution (clock_target) is decoupled from the
+frequency-invariant TSC timer (clock_timer). The design does not account
+for the maximum reachable clock_timer-to-clock_target frequency ratio.
+
+
+RELATED WEAKNESSES:
+
+   ChildOf CWE-1206
+
+REFERENCES:
+
+Title: CLKSCREW: Exposing the Perils of Security-Oblivious Energy Management
+URL: https://www.usenix.org/system/files/conference/usenixsecurity17/sec17-tang.pdf
+
+Title: TDXdown: Single-stepping and instruction counting attacks against Intel TDX
+URL: https://uzl-its.github.io/tdxdown/
+
+Title: CVE-2025-33030
+URL: https://nvd.nist.gov/vuln/detail/cve-2025-33030
+
+Title: CVE-2025-26405
+URL: https://nvd.nist.gov/vuln/detail/cve-2025-26405
+
+Title: CVE-2024-27457
+URL: https://nvd.nist.gov/vuln/detail/cve-2024-27457
+
+
+ACTIVE ISSUES:
+
+
+
+RESOLVED ISSUES:
+
+
+
+TIMELINE:
+
+Received: 2026-12-01
+
+Ack-Receipt: 2026-12-02
+
+Init-Review: YYYY-MM-DD
+
+Init-Consultation: YYYY-MM-DD
+
+Init-Declined: YYYY-MM-DD
+
+Init-Accepted: YYYY-MM-DD
+
+Det-Requested: YYYY-MM-DD
+
+Det-Received: YYYY-MM-DD
+
+Det-Review: YYYY-MM-DD
+
+Det-Consultation: YYYY-MM-DD
+
+Det-Accepted: YYYY-MM-DD
+
+Internal-Update: YYYY-MM-DD
+
+CWE-Assigned: YYYY-MM-DD
+
+CWE-Modified: YYYY-MM-DD
+
+Final-Coord: YYYY-MM-DD
+
+CWE-Published: YYYY-MM-DD
+
+Post-Publication: YYYY-MM-DD
+
+Closed: YYYY-MM-DD
+
+
+
+
+COMMUNICATIONS LOG:
