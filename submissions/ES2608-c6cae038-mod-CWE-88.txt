@@ -2,7 +2,7 @@ SUBMISSION COMMUNICATION ID: ES2608-c6cae038
 
 ACTION TYPE: Modification
 
-SUBMISSION STATUS: Ack-Receipt
+SUBMISSION STATUS: Init-Review
 
 AFFECTED CWES: 
 
@@ -130,7 +130,7 @@ Received: 2026-08-19
 
 Ack-Receipt: 2026-08-28
 
-Init-Review: YYYY-MM-DD
+Init-Review: 2026-12-03
 
 Init-Consultation: YYYY-MM-DD
 
@@ -167,3 +167,4 @@ Closed: YYYY-MM-DD
 
 COMMUNICATIONS LOG:
 2026-08-28 sent email
+2026-12-03 sent email
