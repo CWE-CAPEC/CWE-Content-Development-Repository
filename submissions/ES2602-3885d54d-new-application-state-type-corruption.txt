@@ -2,7 +2,7 @@ SUBMISSION COMMUNICATION ID: ES2602-3885d54d
 
 ACTION TYPE: New Entry
 
-SUBMISSION STATUS: Det-Accepted
+SUBMISSION STATUS: Internal-Update
 
 AFFECTED CWES: 
 
@@ -31,106 +31,12 @@ be of a certain type, but the functionality that populates the
 persistent storage does so in a way that allows for data with
 incorrect types to be persisted.
 
-When a persistent storage is created and used as part of an
-application, it is often assumed by the downstream consumer that the
-data types will remain structurally consistent.  If the upstream
-application stores a type that is incorrect (i.e.: Array instead of
-Object), this can lead to Type Confusion or other consequences later
-in the execution chain when the data is retrieved and operated on.
-This more easily happens in weakly typed languages such as PHP or
-JavaScript where unexpected input is processed by an application
-without validation and the original value's type is transformed by the
-programming language to conform to the type of the input.  This
-weakness occurs when the resultant type is not validated before
-storing in persistent state.
-
-[Additional text or comments, to be managed in Stage 3.]
-
-This weakness occurs when an application assumes that persisted data
-structures will always conform to an expected type (e.g., objects) without
-validating the retrieved state. In some cases, the application itself may
-unintentionally mutate or convert the stored data into a different type
-(e.g., arrays instead of objects) during normal processing. Subsequent code
-that accesses properties or methods assumes the original type, leading to
-persistent fatal errors across multiple modules. This can result in
-authentication failures, system crashes, or other systemic failures.
-Variations include any situation where unsafe assumptions about type
-integrity are made across execution paths and persistent state mutation is
-possible.
-
-Additional Comments from Submitter:
-
-I have found ASTC vulnerability in Axway SecureTransport MFT Software, I have
-reported it to them and they have acknowledged the bug but as DOS, I have
-reported it across tons of web applications also such as IBM, F-Secure, Dell,
-and others that have implmeneted the same software, however, I had to say its
-DOS so it becomes understandable, but I hate it being misunderstood as diff bug.
-
-I would like to add a clarification to further support this as a distinct,
-generalizable weakness class based on my extended research
-
-Generalizability
-
-This pattern is not language-specific. Although initially observed in PHP,
-similar behavior has been confirmed across:
-- Multiple languages (including Java). For example, in Axway SecureTransport,
-the issue did not stem from the language itself (as it doesn't allow changing
-data types), but from application-level handling (e.g., encoding/decoding
-inconsistencies), where input was not transformed as expected and was instead
-treated as a different data type, leading to the same class of failure
-- Different frameworks and technology stacks
-- Both web applications and enterprise softwares
-
-The root cause is architectural, not related to dynamic typing. The corruption
-originates from:
-- Internal processing inconsistencies
-- Encoding/decoding mismatches (e.g., authentication flows)
-- Storage/retrieval transformations
-- Application logic mutating persisted state (a key distinguishing
-characteristic of this weakness)
-
-Cross-Product Presence
-
-This pattern has been identified across multiple real-world products, indicating
-it is:
-- Systematic and repeatable
-- Present in shared design patterns
-- Likely widespread across additional codebases
-
-Impact Scope
-
-This issue is often misclassified as DoS. However, it more accurately represents
-persistent application state corruption or critical functionality disruption
-(e.g., complete authentication failure where no users can log in)
-
-Depending on context and execution flow, impacts include:
-- Authentication and security control bypass (MFA, lockout, rate limiting). In
-one observed case, malformed input led to authentication bypass and privilege
-escalation due to corrupted state propagation
-- Persistent state desynchronization
-- Cross-module failure propagation
-- Application-wide instability or collapse
-- Potential account takeover scenarios
-
-(Additional impact scenarios are detailed in the submitted research paper in the
-mega link)
-
-Key Distinction
-
-The defining property is:
-
-"The application mutates and persists structurally invalid state, and later
-execution paths assume integrity without validation"
-
-This combination of self-mutation + persistence + cross-module assumptions is
-not covered by existing CWE entries
-
 
 MODES OF INTRODUCTION:
 
 Phase: Architecture and Design
 
-Note: The weakness can be introduced when the application's design
+Note: This weakness can be introduced when the application's design
 does not define or enforce structural/type invariants at persistence
 boundaries — i.e., no contract is established for what a "valid"
 persisted state looks like before it is written or before it is
@@ -144,6 +50,27 @@ introduced when application logic (serialization, ORM mapping,
 encoding/decoding, or normalization routines) transforms data into a
 structurally inconsistent form before persisting it, and no validation
 step is added at write-time or read-time to catch the inconsistency.
+
+When a persistent storage is created and used as part of an
+application, it is often assumed by the downstream consumer that the
+data types will remain structurally consistent.  If the upstream
+application stores a type that is incorrect (e.g., an Array instead of
+an Object), this can lead to Type Confusion or other consequences later
+in the execution chain when the data is retrieved and operated on.
+
+In some cases, the application itself may unintentionally mutate or
+convert the stored data into a different type (e.g., arrays instead of
+objects) during normal processing. Subsequent code that accesses
+properties or methods assumes the original type, leading to persistent
+fatal errors across multiple modules.
+
+This more easily happens in weakly typed languages such as PHP or
+JavaScript where unexpected input is processed by an application
+without validation and the original value's type is transformed by the
+programming language to conform to the type of the input.  This
+weakness occurs when the resultant type is not validated before
+storing in persistent state.
+
 
 
 ************************************************************************************************
@@ -167,7 +94,7 @@ application-logic level, e.g., encoding/decoding mismatches during
 authentication flows.
 
 
-Language Class:  Interpreted
+Language Class: Interpreted
 
 Prevalence: Often
 
@@ -176,23 +103,12 @@ type transformation of persisted values without a compile-time
 contract catching it.
 
 
-
-
-Operating System Name: <<OS1>>
-Prevalence: <<PREVALENCE1>>
-
-Operating System Name: <<OS2>>
-Prevalence: <<PREVALENCE2>>
-
-
-
 Operating System Class: Not OS-Specific
 Prevalence: <<PREVALENCE1>>
 
 
 Architecture Class: Not Architecture-Specific
 Prevalence: <<PREVALENCE1>>
-
 
 Technology Class: Web Based
 Prevalence: Often
@@ -218,7 +134,7 @@ triggering request. In some observed cases, the corrupted state
 disrupted application access entirely, rendering core functionality
 unusable until the underlying persisted state was manually
 corrected. The specific manifestation is highly dependent on
-application context — how a given codebase handles the resulting
+application context; how a given codebase handles the resulting
 inconsistent state determines whether the outcome is a contained
 error, a degraded feature, or a full outage.
 
@@ -235,11 +151,13 @@ decisions based on the invalid structure, potentially enabling bypass
 or privilege escalation. In one observed case, corrupted state led to
 an account-takeover-like condition where the application granted an
 authenticated-looking session (dashboard access with a functioning
-logout control) without any underlying valid account. Because the
-outcome depends on how each application's logic interprets the
-malformed state, the same root cause can also result in the opposite
-behavior — an application may instead treat the anomalous state as
-intrusive and lock out a legitimate account. This variability across
+logout control) without any underlying valid account.
+
+Because the outcome depends on how each application's logic interprets
+the malformed state, the same root cause can also result in the
+opposite behavior - an application may instead treat the anomalous
+state as intrusive and lock out a legitimate account, which affects
+the user experience of the application. This variability across
 implementations is itself notable: the same weakness can manifest as
 either an authentication bypass or a false-positive lockout, depending
 entirely on how downstream logic reacts to structurally invalid
@@ -283,14 +201,13 @@ it. This example demonstrates a persistent Availability impact
 BAD CODE:
 LANGUAGE: PHP
 
-```php
 $where = ['islocked' => true];
 $where_or = ['username' => $username, 'ip_address' => $this->ipAddress];
 $countLocked = $this->userModel->getOneOr('locked', $where, 'id DESC', 'id,counter,expiry_date', $where_or);
 
 if (!$countLocked) $countLockedValue = 0;
 else $countLockedValue = $countLocked->counter;
-```
+
 
 EXPLANATORY TEXT:
 
@@ -302,25 +219,25 @@ accessing `$countLocked->counter`.
 
 Under certain internal conditions, the persisted "locked" record can
 be retrieved in an array-structured form rather than the expected
-object form — the application itself produces this inconsistency
+object form - the application itself produces this inconsistency
 during normal processing, not the attacker directly. Once such a
 record exists, every subsequent login attempt that reaches this code
 path retrieves it and immediately fails, since PHP raises a fatal
 error when a property is accessed on an array (`Attempt to read
 property "counter" on array`).
 
-Impact: Because this check runs before authentication is evaluated,
-the resulting fatal error blocks login for the affected account on
-every subsequent attempt — including for legitimate users and
-administrators — until the underlying database record is manually
-corrected. This is a persistent Availability impact: a single instance
-of corrupted state causes an ongoing denial-of-service condition that
-outlives the original triggering request.
+Because this check runs before authentication is evaluated, the
+resulting fatal error blocks login for the affected account on every
+subsequent attempt - including for legitimate users and administrators
+- until the underlying database record is manually corrected. This is
+a persistent Availability impact: a single instance of corrupted state
+causes an ongoing denial-of-service condition that outlives the
+original triggering request.
 
 GOOD CODE:
 LANGUAGE: PHP
 
-```php
+
 $where = ['islocked' => true];
 $where_or = ['username' => $username, 'ip_address' => $this->ipAddress];
 $countLocked = $this->userModel->getOneOr('locked', $where, 'id DESC', 'id,counter,expiry_date', $where_or);
@@ -330,7 +247,8 @@ if (!$countLocked || !is_object($countLocked) || !property_exists($countLocked, 
 } else {
     $countLockedValue = $countLocked->counter;
 }
-```
+
+EXPLANATORY TEXT:
 
 The corrected version validates both that the retrieved record is an
 object and that it has the expected `counter` property before
@@ -338,74 +256,6 @@ accessing it, falling back to a safe default otherwise. This prevents
 a single malformed record from causing a persistent authentication
 outage, and creates an opportunity to log or alert on the unexpected
 structure for further investigation.
-
----------------
-
-INTRO TEXT:
-
-The following example shows the same weakness occurring outside of
-authentication logic entirely — in a settings/preferences flow — to
-illustrate that this weakness is not limited to login or lockout
-mechanisms. This example demonstrates an Availability impact confined
-to a single feature rather than the whole application.
-
-BAD CODE:
-LANGUAGE: PHP
-
-```php
-class UserPreferences {
-    public $theme = 'dark';
-}
-
-// Module A: a settings update endpoint
-function update_preferences($input) {
-    // $input may come directly from $_POST['prefs'] as an associative
-    // array instead of the expected UserPreferences structure.
-    // No validation is performed before persisting it.
-    $_SESSION['user_prefs'] = $input;
-}
-
-update_preferences(['theme' => 'light']);
-
-// Module B: the dashboard, rendered in a separate request
-$prefs = $_SESSION['user_prefs'];
-echo "Current theme: " . $prefs->theme;
-// Fatal error: Attempt to read property 'theme' on array
-```
-
-EXPLANATORY TEXT:
-
-The settings endpoint persists whatever shape it receives without
-checking it against the `UserPreferences` contract. The dashboard,
-running in a completely separate request, assumes the session still
-holds a `UserPreferences` object. Because the corrupted value is
-stored in the session rather than a one-off variable, it persists
-across every subsequent page load until the session is cleared or
-overwritten.
-
-Impact: This produces a per-user Availability impact — the affected
-user's dashboard becomes permanently broken on every subsequent visit,
-without any error occurring in the module (settings update) where the
-actual corruption was introduced. This illustrates how the weakness's
-blast radius depends entirely on which downstream module happens to
-consume the corrupted state, not on where it originated.
-
-GOOD CODE:
-LANGUAGE: PHP
-
-```php
-function render_dashboard_safe() {
-    $prefs = $_SESSION['user_prefs'] ?? null;
-
-    if (!($prefs instanceof UserPreferences)) {
-        $theme = is_array($prefs) && isset($prefs['theme']) ? $prefs['theme'] : 'dark';
-        $prefs = new UserPreferences();
-        $prefs->theme = $theme;
-    }
-
-    echo "Current theme: " . $prefs->theme;
-}
-```
 
 ---------------
 
@@ -419,7 +269,6 @@ example demonstrates an Access Control impact.
 BAD CODE:
 LANGUAGE: Python
 
-```python
 class UserSession:
     def __init__(self, user_id, role="user"):
         self.user_id = user_id
@@ -445,7 +294,6 @@ def check_admin_access(store, session_id):
     # tolerates the mismatch, rather than crashing outright.
     if getattr(session, "role", "admin") == "admin":
         grant_admin_access(session.user_id)
-```
 
 EXPLANATORY TEXT:
 
@@ -467,14 +315,12 @@ this manifestation harder to detect than the DoS-style examples above.
 GOOD CODE:
 LANGUAGE: Python
 
-```python
 def check_admin_access_safe(store, session_id):
     session = store.get(session_id)
     if not isinstance(session, UserSession):
         raise ValueError("Invalid or corrupted session state")
     if session.role == "admin":
         grant_admin_access(session.user_id)
-```
 
 ---------------
 
@@ -483,13 +329,11 @@ INTRO TEXT:
 The following example shows the weakness in a statically-typed
 language, where a loosely-typed container is used to bridge dynamic
 data (such as decoded JSON) into the rest of the application,
-bypassing compile-time type guarantees. This example demonstrates an
-Availability impact via an unrecovered runtime panic.
+bypassing compile-time type guarantees.
 
 BAD CODE:
 LANGUAGE: Go
 
-```go
 type UserPreferences struct {
     Theme string
 }
@@ -513,7 +357,6 @@ func main() {
     // panic: interface conversion: interface {} is map[string]interface {},
     // not main.UserPreferences
 }
-```
 
 EXPLANATORY TEXT:
 
@@ -523,7 +366,7 @@ single-value type assertion `.(UserPreferences)` assumes the stored
 value's type without checking it, so Go's runtime panics the moment
 the assumption is false.
 
-Impact: An unrecovered panic in Go terminates the goroutine handling
+As a result, an unrecovered panic in Go terminates the goroutine handling
 the request, and if unhandled by surrounding middleware, can crash the
 entire process — an Availability impact that, depending on deployment
 (e.g., no per-request recovery middleware), can affect all concurrent
@@ -532,14 +375,12 @@ users of the service, not just the one whose data was malformed.
 GOOD CODE:
 LANGUAGE: Go
 
-```go
 prefs, ok := session["user_prefs"].(UserPreferences)
 if !ok {
     // Value is not the expected type; fall back to a safe default
     prefs = UserPreferences{Theme: "dark"}
 }
 fmt.Println("Current theme:", prefs.Theme)
-```
 
 ---------------
 
@@ -549,12 +390,11 @@ The following example shows a silent Authentication impact in
 JavaScript, where corrupted persisted state results in a user being
 treated as authenticated without a valid underlying account. This
 example demonstrates an Authentication bypass impact, distinct from
-the crash-based examples above.
+other crash-based examples.
 
 BAD CODE:
 LANGUAGE: JavaScript
 
-```javascript
 class AuthenticatedSession {
   constructor(userId) {
     this.userId = userId;
@@ -582,11 +422,10 @@ function renderDashboard(store, sessionId) {
     showDashboard(session.userId);
   }
 }
-```
 
 EXPLANATORY TEXT:
 
-The persisted object satisfies the surface-level shape the dashboard
+The persisted object satisfies the surface-level "shape" the dashboard
 route checks for (`isAuthenticated: true`) without ever having gone
 through the actual authentication flow that constructs a real
 `AuthenticatedSession` tied to a verified account. Because JavaScript
@@ -595,9 +434,9 @@ does not enforce that `session` is truly an instance of
 property rather than the object's type or the validity of `userId`,
 the dashboard renders as if the user is logged in.
 
-Impact: This results in an Authentication impact — a session that was
-never validated against a real account is treated as authenticated,
-granting the appearance of a logged-in state (e.g., a dashboard with a
+This results in an Authentication impact — a session that was never
+validated against a real account is treated as authenticated, granting
+the appearance of a logged-in state (e.g., a dashboard with a
 functioning logout control) without any underlying valid account. This
 is a more severe manifestation than a crash, since the application
 continues running and actively grants access rather than failing
@@ -606,7 +445,6 @@ safely.
 GOOD CODE:
 LANGUAGE: JavaScript
 
-```javascript
 function renderDashboardSafe(store, sessionId) {
   const session = store[sessionId];
   if (!(session instanceof AuthenticatedSession) || !session.userId) {
@@ -614,7 +452,6 @@ function renderDashboardSafe(store, sessionId) {
   }
   showDashboard(session.userId);
 }
-```
 
 ---------------
 
@@ -629,7 +466,6 @@ privilege escalation impact with no crash at all.
 BAD CODE:
 LANGUAGE: C
 
-```c
 typedef enum { TYPE_USER_PREFS, TYPE_ADMIN_PREFS } PrefsType;
 
 typedef struct {
@@ -663,7 +499,6 @@ void render_dashboard(void) {
     printf("Theme: %s\n", prefs->theme);
     printf("Admin level: %d\n", prefs->admin_level);
 }
-```
 
 EXPLANATORY TEXT:
 
@@ -677,18 +512,17 @@ whatever bytes happen to already be present in that memory
 (uninitialized memory, or leftover data from a previous unrelated
 write).
 
-Impact: This produces a silent Access Control impact with no crash and
+This produces a silent Access Control impact with no crash and
 no visible error: depending on what happens to occupy that memory, a
 normal user's session can be read back as having an arbitrary
 `admin_level`, potentially granting elevated privileges the user was
 never assigned. Because nothing fails or logs an error, this
-manifestation is the hardest of all the examples here to detect
+manifestation can be difficult to detect
 through normal application monitoring.
 
 GOOD CODE:
 LANGUAGE: C
 
-```c
 void update_preferences_safe(void *input, size_t input_size, PrefsType claimed_type) {
     size_t expected_size = (claimed_type == TYPE_ADMIN_PREFS)
         ? sizeof(AdminPreferences)
@@ -711,7 +545,6 @@ void render_dashboard_safe(void) {
     printf("Theme: %s\n", prefs->theme);
     printf("Admin level: %d\n", prefs->admin_level);
 }
-```
 
 The corrected version validates the size of the data before persisting
 it, ensuring that the stored buffer is consistent with the claimed
@@ -728,33 +561,6 @@ Access Control impact.
 
 OBSERVED EXAMPLES:
 
-ID: <<CVE1>>
-
-Link: <<LINK1>>
-
-ObexSummary: <<SUM1>>
-
-
-ID: <<CVE2>>
-
-Link: <<LINK2>>
-
-ObexSummary: <<SUM2>>
-
-
-ID: <<CVE3>>
-
-Link: <<LINK3>>
-
-ObexSummary: <<SUM3>>
-
-
-ID: <<CVE4>>
-
-Link: <<LINK4>>
-
-ObexSummary: <<SUM4>>
-
 
 
 ************************************************************************************************
@@ -763,131 +569,134 @@ DETECTION METHODS:
 
 Method: Automated Static Analysis
 
-Desc: LLM-assisted code review, given a dataset of known vulnerable
-code patterns (persisted data read and used without a preceding
-type/shape check), can search a codebase for structurally similar
-patterns regardless of variable names or exact logic shape. This bug
-is an application logic flaw in how the app does things, and requires
-knowing the necessary locations, inputs, and comparing behavior end to
-end — so an LLM can search for this pattern across source code in any
-shape, given a dataset of vulnerable code examples to reference.
+Desc: Given a dataset of known vulnerable
+code patterns (persisted data that is read and used without a preceding
+type/shape check), automated tools can search a codebase for structurally similar
+patterns regardless of variable names or exact logic shape. Since this weakness
+is an application logic flaw in how the app operates, it requires
+knowing the necessary locations and inputs, comparing behavior end-to-end -
+so tools can search for this pattern across source code in any
+shape.
 
 Effectiveness: Moderate
 
 Notes: This weakness is an application-logic flaw rather than a fixed
-syntactic pattern — it depends on tracing how a specific value flows
-from a persistence write to a later persistence read, across different
-variable names, functions, and modules. Traditional automated static
-analyzers struggle with this, since the issue isn't a bad function
-call but a missing validation step relative to a data flow the tool
-has to understand contextually. LLM-assisted review is meaningfully
-more capable of this kind of contextual pattern matching than
-conventional static analyzers, making it one of the more efficient
-available methods for this weakness class. However, it comes with a
-con: AI could hallucinate or miss context/logic of the app and flag
-incorrect findings, so manual verification is required. Regarding full
-automation (tracing the whole process end-to-end automatically), this
-would be very exhaustive and may not lead to desired results, since
-variables, logic, and input context differ heavily app to app —
-someone may eventually develop better automated testing styles for
-this, but it remains inherently difficult to fully automate given how
-logic-dependent this weakness is. This method also extends to compiled
-binaries (.exe): reverse engineering to recover source or just
-depending on source code, then scanning the recovered code via AI or
-manual review follows the same approach described above.
+syntactic pattern, since it depends on tracing how a specific value flows
+from a persistence write to a later persistence read, whether across different
+variable names, functions, and modules.
+
+Traditional automated static
+analyzers without customized "tuning" might struggle with this, since the issue is not a bad function
+call, but a missing validation step relative to a data flow the tool
+has to understand contextually. However, while AI-assisted review might
+be helpful, this technique could hallucinate or miss context/logic of the app and flag
+incorrect findings, so manual verification is required.
+
+Full automation (tracing the whole process end-to-end automatically) could
+be very exhaustive and may not lead to desired results, since
+variables, logic, and input context differ significantly
+between products; it remains inherently difficult to fully automate, given how
+logic-dependent this weakness is.
 
 ----
 
 Method: Manual Static Analysis - Source Code
 
-Desc: Manually reviewing source code to identify locations where data
-is retrieved from persistent storage (database, session, cache) and
-used without a type or structure check (e.g., missing instanceof,
+Desc: Manually review source code to identify locations where data is
+retrieved from persistent storage (database, session, cache) and used
+without a type or structure check (e.g., missing instanceof,
 is_object, property_exists, or schema validation).
 
-Effectiveness: Moderate, but somewhat exhaustive
+Effectiveness: Moderate
 
-Notes: More reliable than automated static analysis for this weakness
-since a human reviewer can trace logic and context accurately, but it
-is time-intensive, since instances can appear anywhere persisted state
-is read — similar in scope to auditing an entire codebase for missing
-output encoding in an XSS review. This can be tolerated as a method,
-but requires checking many areas across the codebase.
+Notes: Manual review can be more reliable than automated static
+analysis for this weakness since a human reviewer can trace logic and
+context accurately. However, it is time-intensive, since instances can
+appear anywhere persisted state is read — similar in scope to auditing
+an entire codebase for missing output encoding in an XSS review. This
+can be tolerated as a method, but requires checking many areas across
+the codebase.
 
+
+----
 
 Method: Automated Dynamic Analysis
 
 Desc: Automated tooling can probe live applications by submitting
 known trigger patterns (malformed/mixed-type input) to common entry
-points, particularly authentication flows, and observing whether the
+points such as authentication flows, then observing whether the
 application later fails, behaves inconsistently, or produces evidence
-of corrupted persisted state. In my own testing, this focused mostly
-on the authentication component, and automation could work by scanning
-domains, getting into login pages, and trying out common/known
+of corrupted persisted state.
+
+When focused on authentication (login, session, lockout logic, etc.), automation could work by scanning
+domains, reaching login pages, and trying out common/known
 techniques for triggering this weakness using specific payloads,
-instead of manually trying each domain individually. For real-world
-web apps, this can also involve getting into frontend sources (JS
-files) and having an AI scan them, or scanning them manually — though
-this is generally harder than working with backend source code
-directly.
+instead of manually trying each domain individually.
+
+For real-world web apps, this can also involve getting into frontend
+sources (JS files) and having an automated dynamic component scan
+them, or scan them manually — though this is generally harder than
+working with backend source code directly.
 
 Effectiveness: Moderate
 
-Notes: Effective for the specific classes of entry points already
-known to be common triggers (e.g., login/session handling), but
-coverage is limited to what the tooling is configured to target — the
-weakness can occur anywhere persisted state is written and reused, not
-only in authentication logic, so blind automated scanning risks
-missing instances outside the tested surface.
+Notes: This method can be effective for the specific classes of entry
+points already known to be common triggers (e.g., login/session
+handling), but coverage is limited to what the tooling is configured
+to target. Since the weakness can occur anywhere that persisted state
+is written and reused - not only in authentication logic - non-customized
+automated scanning risks missing instances outside the tested surface.
+
+-----
 
 Method: Manual Dynamic Analysis / Black Box Testing (including fuzzing)
 
-Desc: Since the bug is context-dependent, this requires testing a
-variety of payloads, as some will work against some targets/fields and
-not others. For example: supplying a dict/array where an object is
+Desc: Since this weakness is context-dependent, this requires testing a
+variety of payloads, since some payloads will work against some targets/fields and
+not others. For example, supplying a dict/array where an object is
 expected may trigger the weakness, but supplying a dict where a dict
-is already expected won't; a value like '@gmail.com may trigger it if
-the field is later base64-encoded, but not if it's treated as a plain
-string. Based on the app's context, logic, and how it's built, you
+is already expected will not; a value like '@example.com' may trigger the weakness if
+the field is later base64-encoded, but not if the value is treated as a plain
+string.
+
+Based on the application's context, logic, and how the product is built,
 keep iterating a set of payloads to assess how the process behaves and
 identify which kinds of payloads work for that specific edge case.
 
-Example "ultimate" payload used during research (not guaranteed to
-trigger every instance of this weakness, since each manifestation can
-be highly context-dependent):
-
-!"#$%&'()*+,-./0123456789:;<=>?@abcdefghijklmnopqrstuvwxyz[]^_`abcdefghijklmnopqrstuvwxyz{|}~ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡
-
-The effectiveness of this payload depends on context, such as input
-field length restrictions, allowed character sets, and
-application-specific filtering. By analyzing how the application
-handles each character, you can identify which inputs violate
-structural assumptions and reliably trigger the weakness. This
-approach allows systematic exploration across different fields,
-modules, and applications, helping confirm generalizability and
-reproducibility across diverse web apps and software. Additional
-example payloads used during research are included in the attached
-supporting research documentation.
+Sets of potentially-complex payload strings can be useful during
+research, but they are not guaranteed to trigger every instance of
+this weakness, since each manifestation can be highly
+context-dependent.
 
 Effectiveness: Moderate
 
-Notes: This was the primary method used during initial research,
-though testing was concentrated on authentication components
-specifically (login, session, lockout logic), since that is where
-failures were most immediately visible. It reliably surfaces instances
-of the weakness within that scope, but is inherently exploratory and
-context-dependent — there is no single input that reliably triggers
+Notes: This method can reliably expose instances
+of the weakness within the scope of a particular component or fuctionality, but it is inherently exploratory and
+context-dependent. The effectiveness of a payload depends on context, such as input
+field length restrictions, allowed character sets, 
+application-specific filtering, and reachability of the
+payload to the code containing the weakness.
+There is no single input that reliably triggers
 the weakness across all applications, so testing requires iterating
 based on the specific target's behavior.
 
+By analyzing how the application
+handles each character, it may be possible to identify which inputs violate
+structural assumptions and reliably trigger the weakness. This
+approach allows systematic exploration across different fields,
+modules, and applications, helping confirm generalizability and
+reproducibility across diverse web apps and software. 
+
+------
+
 Method: Architecture or Design Review
 
-Desc: When you review an application's architecture and design, you
-start to understand how the app works — what locations exist, what
-data is written, what data types are used, and what persistent storage
-mechanisms are involved — which gives insight into how this weakness
-could be generated. If you find one instance, this understanding can
-help you identify the same shared pattern repeated across multiple
+Desc: Review the application's architecture and design to understand
+how the app works - what locations exist, what data is written, what
+data types are used, and what persistent storage mechanisms are
+involved. This gives insight into how this weakness could be
+generated, which could help 
+identify any shared patterns that are repeated across multiple
 components/processes.
 
 Effectiveness: High
@@ -895,12 +704,13 @@ Effectiveness: High
 Notes: Since the weakness is a property of the design (absence of a
 validation contract at persistence boundaries) rather than something
 only observable through a specific triggering input, this method can
-surface the vulnerable pattern even in code paths not yet exercised by
-testing. This proved important during my own research: initial testing
-focused heavily on the authentication component, but design review of
-the broader application revealed the same unvalidated-access pattern
-could also occur outside authentication entirely — for example, in
-dashboard/preference rendering logic reading persisted state that was
+surface the vulnerable pattern even in code paths that are not exercised by
+testing.
+
+After initial testing that is focused heavily on one component (e.g., authentication), design review of
+the broader application can reveal that the same pattern
+could also occur in other components, e.g., 
+if dashboard/preference rendering logic reads persisted state that was
 never validated at write time. Once one instance is found in a
 codebase, this method is useful for identifying whether the same
 pattern repeats elsewhere, since a missing validation contract is
@@ -919,23 +729,23 @@ Description: Define and enforce an explicit structural/type contract
 at every persistence boundary — i.e., specify what a "valid" persisted
 record looks like before it is ever written or read, rather than
 relying on an implicit assumption that data will always arrive in its
-expected shape.
+expected "shape" (type).
 
 Effectiveness: High
 
 Effectiveness Notes: This is the most effective mitigation because it
 addresses the weakness at its root: the absence of a defined contract
-is what allows a structurally-invalid value to be silently accepted,
+might allow a structurally-invalid value to be silently accepted,
 both at write time and at read time. Establishing this contract during
-design also makes the remaining implementation-level mitigations
-(below) straightforward to apply consistently.
+design also makes implementation-level mitigations
+more straightforward to apply consistently.
 
 
 Phase: Implementation
 
 Description: Validate the structure and type of any value retrieved
 from persistent storage (database, session, cache, or similar) before
-it is used, rather than assuming it matches the type it was originally
+it is used, rather than assuming that the value matches the type it was originally
 written as. In weakly-typed or dynamically-typed languages, this means
 explicit checks such as `is_object()`/`instanceof` (PHP),
 `isinstance()` (Python), type assertions with the "comma ok" idiom
@@ -950,7 +760,7 @@ regardless of how the persisted value became structurally invalid in
 the first place. It is effective even when the root cause of the
 corruption (e.g., an upstream encoding mismatch or incorrect cast) is
 never identified or fixed, since it treats every read from persistent
-storage as untrusted until validated.
+storage as untrusted until it has been validated.
 
 
 Phase: Implementation
@@ -968,8 +778,9 @@ Effectiveness Notes: Validating on write reduces how often invalid
 state is introduced in the first place, but on its own it is not
 sufficient: it does not protect against cases where the application's
 own internal processing corrupts otherwise-valid data after the
-initial write (as documented in the CI4MS case, where no malformed
-external input was involved). This mitigation is most effective when
+initial write.
+
+This mitigation is most effective when
 combined with validation on read, rather than used as a substitute for
 it.
 
@@ -978,8 +789,8 @@ Phase: Implementation
 
 Description: In languages or systems where a persisted value's actual
 type must be reconstructed dynamically (e.g., binary/serialized
-formats, or loosely-typed containers such as `interface{}` in Go or
-`void*`/untyped buffers in C), include an explicit type tag or schema
+formats, or loosely-typed containers such as interface{} in Go or
+void*/untyped buffers in C), include an explicit type tag or schema
 identifier alongside the data itself, and verify that tag before
 reinterpreting the underlying bytes or structure.
 
@@ -988,7 +799,7 @@ Effectiveness: Moderate
 Effectiveness Notes: This is particularly important for preventing the
 more severe, silent manifestations of this weakness (such as the C
 example where a smaller struct is misread as a larger, more privileged
-one), since without an explicit tag there is no reliable way to detect
+one), since without an explicit tag, there is no reliable way to detect
 a structural mismatch before the data is used.
 
 
@@ -996,15 +807,15 @@ Phase: Testing
 
 Description: Include structural/type mismatch scenarios in test suites
 for any code path that reads from persistent storage — for example,
-deliberately persisting a value in an unexpected shape and asserting
+deliberately persisting a value in an unexpected "shape" or type and asserting
 that the consuming code fails safely (e.g., returns a default or
 raises a handled error) rather than crashing unhandled or silently
 proceeding with incorrect assumptions.
 
 Effectiveness: Moderate
 
-Effectiveness Notes: Testing can catch regressions once the
-mitigations above are in place, but is unlikely to discover the
+Effectiveness Notes: Testing can catch regressions once other
+mitigations are in place, but is unlikely to discover the
 weakness on its own in the first place, since the conditions that
 produce structurally-invalid persisted state are often
 context-dependent and not obvious from reading a single function in
@@ -1024,7 +835,7 @@ root cause has not yet been fully diagnosed or fixed.
 Effectiveness: Defense in Depth
 
 Effectiveness Notes: This does not prevent the weakness, but reduces
-the risk of it going unnoticed — particularly important for the
+the risk of it going unnoticed. This is particularly important for the
 silent, non-crashing manifestations of this weakness (such as
 incorrect authorization decisions), which would otherwise produce no
 visible symptom at all.
@@ -1033,40 +844,34 @@ visible symptom at all.
 
 RELATED WEAKNESSES:
 
+RelType: ChildOf
+ID: CWE-664
+View-ID: CWE-1000
+Note: 
+
 RelType: CanPrecede
 ID: CWE-843
 View-ID: CWE-1000
 Note: Once invalid state is persisted and later rehydrated
 without validation, the natural downstream consequence is a module
-accessing it while assuming the original type — which is what CWE-843
-describes. My submission's weakness is the root behavioral flaw
-(persisting invalid state and trusting it without revalidation);
-CWE-843 is one possible consequence that can follow from it. This
-mirrors how most CWE entries relate to their consequences — e.g.,
-CWE-79 (XSS) is the flawed behavior, while account takeover or session
-theft are possible downstream impacts, not the weakness itself.
+accessing it while assuming the original type.
 
-RelType: ChildOf
+RelType: CanFollow
 ID: CWE-704
 View-ID: CWE-1000
 Note: A CWE-704-style incorrect conversion or cast is one
 concrete mechanism that can produce the structurally-inconsistent
-value in the first place. My weakness follows from that: the
-badly-converted value gets persisted and later reused without
-revalidation. CWE-704 is the conversion event; my submission is the
+value in the first place. As a result, the
+incorrectly-converted value gets persisted and later reused without
+revalidation. CWE-704 is the conversion event; this weakness covers the
 missing safeguard afterward that allows the bad conversion to
-propagate and cause harm. I believe this is a cleaner fit than
-ChildOf, since these describe two distinct root behaviors that can
-co-occur rather than one being a subtype of the other — related to the
-SUB.ABS.MULTWEAK discussion.
+propagate and cause harm.
 
-RelType: Other
+RelType: CanFollow
 ID: CWE-175
 View-ID: CWE-1000
 Note: Encoding/decoding mismatches are one concrete mechanism
-observed to produce the structurally-inconsistent state my weakness
-describes (seen directly in the Axway SecureTransport case). Framing
-this as CanFollow makes the directional relationship explicit: an
+observed to produce the structurally-inconsistent state. An
 encoding-handling failure can lead to the type/structure being
 persisted incorrectly, which is then trusted without revalidation
 downstream.
@@ -1078,47 +883,29 @@ View-ID: CWE-1000
 Note: In cases where the structurally-invalid value originates
 from externally-supplied input (rather than purely internal
 processing), a failure to validate that input at the entry point is a
-common precursor — the unvalidated input is what ends up persisted in
-the wrong shape. This is not a required precondition, however: my
-submission's whitepaper documents a case (CI4MS) where the application
-mutates its own persisted state internally, with no malformed external
-input involved at all. I'm proposing CanFollow rather than a stronger
-relationship (e.g., ChildOf) to reflect that CWE-20 is one possible
-upstream cause among several, not a dependency of the weakness itself.
+common precursor - the unvalidated input is what ends up persisted in
+the wrong "shape" (type). In some cases, the application
+might mutate its own persisted state internally, with no malformed external
+input involved at all.
 
 RelType: PeerOf
 ID: CWE-1287 (Improper Validation of Specified Type of Input)
 View-ID: CWE-1000
-Note: These weaknesses share a theme — type not validated at a
-trust boundary — but occur at different boundaries. CWE-1287 concerns
+Note: These weaknesses share a theme - type not validated at a
+trust boundary - but occur at different boundaries. CWE-1287 concerns
 validation at the point of input entry (external data entering the
-system). My submission concerns validation at the point of reuse,
+system). This weakness concerns validation at the point of reuse,
 after data has already been persisted and is treated as internal,
 trusted state.
 
 
 REFERENCES:
 
-Title: Weakness: Application State Type Corruption (ASTC)
+Title: [REF-XXX] Weakness: Application State Type Corruption (ASTC)
+
 URL: https://www.notion.so/Weakness-Application-State-Type-Corruption-ASTC-351e7d2d6bca80e7b184e9c22deeb143?source=copy_link
-Author: <<put the information here>>
-Date: <<put the publication date here - either "YYYY-MM-DD", "Monthname, YYYY", or "YYYY">>
 
-
-Title: <<put the information here>>
-
-URL: <<put the information here>>
-
-Author: <<put the information here>>
-
-Date: <<put the publication date here - either "YYYY-MM-DD", "Monthname, YYYY", or "YYYY">>
-
-
-Title: <<put the information here>>
-
-URL: <<put the information here>>
-
-Author: <<put the information here>>
+Author: bugmithalchemist (HackerOne)
 
 Date: <<put the publication date here - either "YYYY-MM-DD", "Monthname, YYYY", or "YYYY">>
 
@@ -1136,35 +923,40 @@ Resolution: This will depend on the nature of the problem.
 
 Comments:
 
-C1) We will add "Application State Type Corruption (ASTC)" as an
-alternate term, and your paper will be added as a reference.
+C1) For credits, we can only support a single "Submission_Name" for
+    the same person, and a single "Submission_Organization" for that
+    person. The schema does not support links in credits.
 
-C2) We will reduce the number of demonstrative examples per previous
-discussion.
+C2) We have significantly changed the Detection Methods to be more
+    in line with current CWE quality expectations, such as (1) making
+    them less verbose; (2) using a style that provides the
+    tester/developer/designer with a specific set of actions for them to
+    perform (instead of the submitter's own experiences); and (3)
+    avoiding over-emphasis on specific methods, technologies, or tool
+    types that are not necessarily proven in broad contexts.
 
-C3) We agree with delaying citation of Observed Examples until CVEs
-are publicly available. If they do not become available before October
-23 (shortly before the next CWE release), then we can update observed
-examples in the following version.
+C3) We have made similar changes to Potential Mitigations.
 
-C4) We believe that there may be too many mitigations, and the writing
-could be less verbose. We will review this more closely and propose
-edits to you.
+C4) For your awareness:
 
-C5) We generally agree with the detection methods, although they are
-too verbose. We will work on some copyediting to clean them up and get
-back to you.
+    - We will add "Application State Type Corruption (ASTC)" as an
+      alternate term, and your paper will be added as a reference.
+    - We have reduced the number of demonstrative examples per
+      previous discussion, but we have kept some examples that were
+      not your top priority.
+    - We agree with delaying citation of Observed Examples until CVEs
+      are publicly available. You can provide us with such examples
+      after this submission is published as a new entry.
+    - We removed excess commentary and explanation from the submission
+      so that it can be more directly converted to XML format when
+      creating a new entry. We believe that there is sufficient
+      "history" of your replies within CDR comments and earlier
+      revisions of the raw submission file.
 
-C6) For credits, we only cite a single name / identity. If you wish to
-include a handle, that could be done by adding it in parentheses. Note
-that we do not have links in credits.
 
 Response: <SUBMITTER SHOULD REPLY HERE>
 
 ----------
-
-----------
-
 
 RESOLVED ISSUES:
 
@@ -1659,7 +1451,7 @@ Det-Consultation: YYYY-MM-DD
 
 Det-Accepted: 2026-10-01
 
-Internal-Update: YYYY-MM-DD
+Internal-Update: 2026-12-11
 
 CWE-Assigned: YYYY-MM-DD
 
@@ -1702,3 +1494,7 @@ COMMUNICATIONS LOG:
 2026-07-28 action update
 2026-07-29 sent email
 2026-10-01 sent email
+2026-11-06 received comment
+2026-11-11 received comment
+2026-11-17 sent comment
+2026-12-11 set email
