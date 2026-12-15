@@ -2,9 +2,9 @@ SUBMISSION COMMUNICATION ID: ES2602-3885d54d
 
 ACTION TYPE: New Entry
 
-SUBMISSION STATUS: Internal-Update
+SUBMISSION STATUS: CWE-Assigned
 
-AFFECTED CWES: 
+AFFECTED CWES: CWE-1478
 
 ORIGIN: sub-server
 
@@ -1453,7 +1453,7 @@ Det-Accepted: 2026-10-01
 
 Internal-Update: 2026-12-11
 
-CWE-Assigned: YYYY-MM-DD
+CWE-Assigned: 2026-12-14
 
 CWE-Modified: YYYY-MM-DD
 
@@ -1497,4 +1497,5 @@ COMMUNICATIONS LOG:
 2026-11-06 received comment
 2026-11-11 received comment
 2026-11-17 sent comment
-2026-12-11 set email
+2026-12-11 sent email
+2026-12-15 sent email
