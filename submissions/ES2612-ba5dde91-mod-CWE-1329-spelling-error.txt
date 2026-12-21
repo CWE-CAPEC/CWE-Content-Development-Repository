@@ -1,0 +1,90 @@
+SUBMISSION COMMUNICATION ID: ES2612-ba5dde91
+
+ACTION TYPE: Modification
+
+SUBMISSION STATUS: Ack-Receipt
+
+AFFECTED CWES: 
+
+ORIGIN: sub-server
+
+SUBMISSION DATE: 2026-12-15 00:10:51
+
+ISSUES: not-analyzed
+
+ISSUE DETAILS: 
+
+PUBTRACKER: #251
+
+MTRACKER: #1431
+
+GITHUBUSER: 
+
+SUBMISSION TYPE: Unknown
+
+NAME: Modify CWE-1329 to update the spelling of "updateable"
+
+DESCRIPTION:
+
+The name uses the word "updateable" which is an accepted spelling of the
+word, albeit archaic, the preferred spelling of the word is "updatable."
+
+RELATED WEAKNESSES:
+
+   Other CWE-1329
+
+REFERENCES:
+
+
+
+
+ACTIVE ISSUES:
+
+
+
+RESOLVED ISSUES:
+
+
+
+TIMELINE:
+
+Received: 2026-12-15
+
+Ack-Receipt: 2026-12-21
+
+Init-Review: YYYY-MM-DD
+
+Init-Consultation: YYYY-MM-DD
+
+Init-Declined: YYYY-MM-DD
+
+Init-Accepted: YYYY-MM-DD
+
+Det-Requested: YYYY-MM-DD
+
+Det-Received: YYYY-MM-DD
+
+Det-Review: YYYY-MM-DD
+
+Det-Consultation: YYYY-MM-DD
+
+Det-Accepted: YYYY-MM-DD
+
+Internal-Update: YYYY-MM-DD
+
+CWE-Assigned: YYYY-MM-DD
+
+CWE-Modified: YYYY-MM-DD
+
+Final-Coord: YYYY-MM-DD
+
+CWE-Published: YYYY-MM-DD
+
+Post-Publication: YYYY-MM-DD
+
+Closed: YYYY-MM-DD
+
+
+
+
+COMMUNICATIONS LOG:
