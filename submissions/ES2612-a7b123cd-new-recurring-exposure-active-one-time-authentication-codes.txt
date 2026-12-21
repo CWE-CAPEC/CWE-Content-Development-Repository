@@ -1,0 +1,125 @@
+SUBMISSION COMMUNICATION ID: ES2612-a7b123cd
+
+ACTION TYPE: New Entry
+
+SUBMISSION STATUS: Ack-Receipt
+
+AFFECTED CWES: 
+
+ORIGIN: sub-server
+
+SUBMISSION DATE: 2026-12-15 19:07:59
+
+ISSUES: not-analyzed
+
+ISSUE DETAILS: 
+
+PUBTRACKER: #252
+
+MTRACKER: #1432
+
+GITHUBUSER: hy3d-hacker
+
+SUBMISSION TYPE: Software
+
+NAME: Recurring Exposure of Active One-Time Authentication Codes
+
+DESCRIPTION:
+
+The software fails to properly restrict the exposure of active one-time
+authentication or verification codes, allowing newly generated codes to be
+included in application responses or exposed through other unintended
+user-accessible interfaces.
+
+This weakness is characterized by the persistence of the exposure condition
+across successive code-generation cycles. When a new one-time code is
+issued, the same underlying implementation or design flaw causes the
+replacement code to become exposed again. The exposure may occur through
+API responses, user profile endpoints, application state interfaces, or
+other functionality that returns information beyond what is necessary for
+its intended purpose.
+
+One-time codes are security-sensitive values intended to be available only
+through their designated authentication or verification mechanisms.
+Exposing an active code through an unintended interface may allow an
+unauthorized party, or a party with access to an otherwise limited account
+context, to obtain and use the code before it expires or is invalidated.
+
+Depending on the workflow in which the code is used, successful
+exploitation may facilitate unauthorized email verification, password
+recovery, multi-factor authentication bypass, or other actions protected by
+the one-time code.
+
+The defining characteristic of this weakness is not merely the disclosure
+of a single code. It is the persistence of the underlying exposure
+condition, whereby successive newly generated codes are exposed through the
+same mechanism. A single disclosure event, without evidence of recurrence,
+does not by itself establish this weakness pattern.
+
+Developers should ensure that active authentication codes are excluded from
+general-purpose application responses and are accessible only through the
+intended verification process. Sensitive fields should be explicitly
+controlled in response serialization, API design, and application state
+handling. Regression tests should verify that newly generated codes are not
+exposed through unintended interfaces across repeated issuance cycles.
+
+RELATED WEAKNESSES:
+
+   ChildOf CWE-200
+
+REFERENCES:
+
+Title: Sony Alpha Universe MEA - Sensitive OTP Disclosure Enables Password Change and Email Verification Bypass (HackerOne Report #4190110) 
+URL: https://hackerone.com/hy3d
+
+
+ACTIVE ISSUES:
+
+
+
+RESOLVED ISSUES:
+
+
+
+TIMELINE:
+
+Received: 2026-12-15
+
+Ack-Receipt: 2026-12-21
+
+Init-Review: YYYY-MM-DD
+
+Init-Consultation: YYYY-MM-DD
+
+Init-Declined: YYYY-MM-DD
+
+Init-Accepted: YYYY-MM-DD
+
+Det-Requested: YYYY-MM-DD
+
+Det-Received: YYYY-MM-DD
+
+Det-Review: YYYY-MM-DD
+
+Det-Consultation: YYYY-MM-DD
+
+Det-Accepted: YYYY-MM-DD
+
+Internal-Update: YYYY-MM-DD
+
+CWE-Assigned: YYYY-MM-DD
+
+CWE-Modified: YYYY-MM-DD
+
+Final-Coord: YYYY-MM-DD
+
+CWE-Published: YYYY-MM-DD
+
+Post-Publication: YYYY-MM-DD
+
+Closed: YYYY-MM-DD
+
+
+
+
+COMMUNICATIONS LOG:
