@@ -1,0 +1,101 @@
+SUBMISSION COMMUNICATION ID: ES2612-79d88c6d
+
+ACTION TYPE: Modification
+
+SUBMISSION STATUS: Ack-Receipt
+
+AFFECTED CWES: 
+
+ORIGIN: sub-server
+
+SUBMISSION DATE: 2026-12-22 05:22:04
+
+ISSUES: not-analyzed
+
+ISSUE DETAILS: 
+
+PUBTRACKER: #254
+
+MTRACKER: #1435
+
+GITHUBUSER: shino
+
+SUBMISSION TYPE: Unknown
+
+NAME: Fix Reference CWE-1477
+
+DESCRIPTION:
+
+View CWE-1477 ("Weaknesses in the 2026 CWE Top 25 Most Dangerous Software
+Weaknesses") lists the 2025 list as its only reference:
+
+> [REF-1499] "2025 CWE Top 25 Most Dangerous Software Weaknesses".
+2025-12-04. <https://cwe.mitre.org/top25/archive/2025/2025_cwe_top25.htm>
+
+https://cwe.mitre.org/data/definitions/1477.html
+
+The view's members match the 2026 list
+(https://cwe.mitre.org/top25/archive/2026/2026_cwe_top25.html), so the
+reference looks like it was carried over from CWE-1435 (the 2025 view),
+which has the same REF-1499. Could the reference be updated to the 2026 Top
+25 page?
+
+RELATED WEAKNESSES:
+
+   Other CWE-1477
+
+REFERENCES:
+
+
+
+
+ACTIVE ISSUES:
+
+
+
+RESOLVED ISSUES:
+
+
+
+TIMELINE:
+
+Received: 2026-12-22
+
+Ack-Receipt: 2026-12-22
+
+Init-Review: YYYY-MM-DD
+
+Init-Consultation: YYYY-MM-DD
+
+Init-Declined: YYYY-MM-DD
+
+Init-Accepted: YYYY-MM-DD
+
+Det-Requested: YYYY-MM-DD
+
+Det-Received: YYYY-MM-DD
+
+Det-Review: YYYY-MM-DD
+
+Det-Consultation: YYYY-MM-DD
+
+Det-Accepted: YYYY-MM-DD
+
+Internal-Update: YYYY-MM-DD
+
+CWE-Assigned: YYYY-MM-DD
+
+CWE-Modified: YYYY-MM-DD
+
+Final-Coord: YYYY-MM-DD
+
+CWE-Published: YYYY-MM-DD
+
+Post-Publication: YYYY-MM-DD
+
+Closed: YYYY-MM-DD
+
+
+
+
+COMMUNICATIONS LOG:
