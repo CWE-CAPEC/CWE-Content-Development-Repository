@@ -1,0 +1,143 @@
+SUBMISSION COMMUNICATION ID: ES2612-543a12a7
+
+ACTION TYPE: Modification
+
+SUBMISSION STATUS: Ack-Receipt
+
+AFFECTED CWES: 
+
+ORIGIN: sub-server
+
+SUBMISSION DATE: 2026-12-29 02:04:12
+
+ISSUES: not-analyzed
+
+ISSUE DETAILS: 
+
+PUBTRACKER: #255
+
+MTRACKER: #1437
+
+GITHUBUSER: 
+
+SUBMISSION TYPE: Unknown
+
+NAME: Add demox to CWE-347
+
+DESCRIPTION:
+
+Title: Modify CWE-347 to add a demonstrative example (valid signature,
+wrong contents)
+
+Element: Demonstrative Examples
+
+I suggest a second demonstrative example for CWE-347. The current one shows
+a signature that is never checked. In this one the signature is checked and
+is valid, but the code never asks what was signed.
+
+Intro text: This server accepts signed HTTP requests. The Signature-Input
+header lists the parts of the request that the sender signed.
+
+Bad code (JavaScript):
+
+function verifyRequest(req) {
+  const input = parseSignatureInput(req.headers['signature-input']);
+  const key = signerKeys.get(input.keyid);
+  const signed = signatureBase(req, input);
+  return crypto.verify(null, Buffer.from(signed), key, req.signature);
+}
+
+Explanation: The code rebuilds the signed text from the list in the
+request, so the request decides what gets checked. If the list is empty, or
+leaves out the method, URL or body digest, the signature is still valid. An
+attacker who gets hold of one such signature can attach it to a different
+request, and the server treats that request as coming from the signer.
+
+Good code (JavaScript), with these lines added before the key is used:
+
+const REQUIRED = ['@method', '@target-uri', 'content-digest'];
+if (!REQUIRED.every((name) => input.components.includes(name))) return
+false;
+if (req.headers['content-digest'] !== digestOf(req.body)) return false;
+
+The server now decides what must be signed. The second check matters
+because signing the digest header protects the body only if the digest is
+compared with the body received.
+
+I have a small runnable test for both versions and can send it if the idea
+is accepted.
+
+Observed examples:
+
+CVE-2024-45409: SAML library does not properly verify the signature of a
+response, so someone holding any signed document from the identity provider
+can forge a response with other contents and log in as another user.
+
+No CVE yet:
+https://github.com/fedify-dev/fedify/security/advisories/GHSA-hf54-gfqq-c65c
+. The verifier accepts signatures that do not cover the request method,
+target or body, so a signature can be reused on a different request. I am
+one of the people credited with reporting this one.
+
+Reference: RFC 9421, HTTP Message Signatures, Section 7.2.1 (Insufficient
+Coverage), https://www.rfc-editor.org/rfc/rfc9421.html#section-7.2.1
+
+RELATED WEAKNESSES:
+
+   Other CWE-347
+
+REFERENCES:
+
+
+
+
+ACTIVE ISSUES:
+
+
+
+RESOLVED ISSUES:
+
+
+
+TIMELINE:
+
+Received: 2026-12-29
+
+Ack-Receipt: 2026-12-29
+
+Init-Review: YYYY-MM-DD
+
+Init-Consultation: YYYY-MM-DD
+
+Init-Declined: YYYY-MM-DD
+
+Init-Accepted: YYYY-MM-DD
+
+Det-Requested: YYYY-MM-DD
+
+Det-Received: YYYY-MM-DD
+
+Det-Review: YYYY-MM-DD
+
+Det-Consultation: YYYY-MM-DD
+
+Det-Accepted: YYYY-MM-DD
+
+Internal-Update: YYYY-MM-DD
+
+CWE-Assigned: YYYY-MM-DD
+
+CWE-Modified: YYYY-MM-DD
+
+Final-Coord: YYYY-MM-DD
+
+CWE-Published: YYYY-MM-DD
+
+Post-Publication: YYYY-MM-DD
+
+Closed: YYYY-MM-DD
+
+
+
+
+COMMUNICATIONS LOG:
